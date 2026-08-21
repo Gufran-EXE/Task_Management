@@ -42,7 +42,14 @@ async function request<T>(
   return res.json()
 }
 
-// ─── Auth ─────────────────────────────────────────────────────────────────────
+// Convert "YYYY-MM-DD" to full ISO string the backend @IsDateString() accepts
+function toISO(date?: string): string | undefined {
+  if (!date || date.trim() === '') return undefined
+  // Already full ISO
+  if (date.includes('T')) return date
+  // Date-only → midnight UTC
+  return new Date(date + 'T00:00:00.000Z').toISOString()
+}
 
 export const authApi = {
   register: (data: { name: string; email: string; password: string }) =>
@@ -72,10 +79,24 @@ export const tasksApi = {
   getOne: (id: string) => request<any>(`/tasks/${id}`),
 
   create: (data: any) =>
-    request<any>('/tasks', { method: 'POST', body: JSON.stringify(data) }),
+    request<any>('/tasks', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...data,
+        dueDate:   toISO(data.dueDate),
+        startDate: toISO(data.startDate),
+      }),
+    }),
 
   update: (id: string, data: any) =>
-    request<any>(`/tasks/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    request<any>(`/tasks/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        ...data,
+        dueDate:   toISO(data.dueDate),
+        startDate: toISO(data.startDate),
+      }),
+    }),
 
   delete: (id: string) => request<void>(`/tasks/${id}`, { method: 'DELETE' }),
 
@@ -100,10 +121,16 @@ export const projectsApi = {
   getOne: (id: string) => request<any>(`/projects/${id}`),
 
   create: (data: any) =>
-    request<any>('/projects', { method: 'POST', body: JSON.stringify(data) }),
+    request<any>('/projects', {
+      method: 'POST',
+      body: JSON.stringify({ ...data, dueDate: toISO(data.dueDate) }),
+    }),
 
   update: (id: string, data: any) =>
-    request<any>(`/projects/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    request<any>(`/projects/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ ...data, dueDate: toISO(data.dueDate) }),
+    }),
 
   delete: (id: string) => request<void>(`/projects/${id}`, { method: 'DELETE' }),
 }

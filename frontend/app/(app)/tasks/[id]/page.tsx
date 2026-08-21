@@ -91,19 +91,19 @@ export default function TaskDetailPage() {
 
   return (
     <div className="flex flex-col lg:flex-row h-full overflow-auto lg:overflow-hidden">
-      {/* Main content */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 lg:max-w-3xl min-w-0">
+      {/* Main content — fills all space left of the details panel */}
+      <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 min-w-0">
         {/* Back */}
         <button
           onClick={() => router.push('/tasks')}
-          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 mb-5 transition-colors"
+          className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 mb-5 transition-colors max-w-2xl mx-auto"
         >
           <ArrowLeft size={14} />
           Back to Tasks
         </button>
 
         {/* Title */}
-        <div className="mb-4">
+        <div className="mb-4 max-w-2xl mx-auto">
           {editingTitle ? (
             <div className="flex items-center gap-2">
               <input
@@ -127,7 +127,7 @@ export default function TaskDetailPage() {
         </div>
 
         {/* Description */}
-        <div className="mb-6">
+        <div className="mb-6 max-w-2xl mx-auto">
           <textarea
             value={task.description ?? ''}
             onChange={e => updateTask(task.id, { description: e.target.value })}
@@ -138,7 +138,7 @@ export default function TaskDetailPage() {
         </div>
 
         {/* Labels */}
-        <div className="mb-6">
+        <div className="mb-6 max-w-2xl mx-auto">
           <div className="flex items-center gap-2 mb-2">
             <Tag size={14} className="text-gray-400" />
             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Labels</span>
@@ -181,7 +181,7 @@ export default function TaskDetailPage() {
         </div>
 
         {/* Subtasks */}
-        <div className="mb-6">
+        <div className="mb-6 max-w-2xl mx-auto">
           <div className="flex items-center gap-2 mb-3">
             <ClipboardList size={14} className="text-gray-400" />
             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -254,7 +254,7 @@ export default function TaskDetailPage() {
         </div>
 
         {/* Comments */}
-        <div>
+        <div className="max-w-2xl mx-auto">
           <div className="flex items-center gap-2 mb-3">
             <MessageSquare size={14} className="text-gray-400" />
             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -304,8 +304,8 @@ export default function TaskDetailPage() {
         </div>
       </div>
 
-      {/* Right panel — Details: full width on mobile, fixed sidebar on lg+ */}
-      <div className="w-full lg:w-64 lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-gray-800 overflow-y-auto px-4 py-6 bg-white dark:bg-gray-950">
+      {/* Right panel — Details */}
+      <div className="w-full lg:w-72 xl:w-80 lg:flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-gray-800 overflow-y-auto px-5 py-6 bg-white dark:bg-gray-950">
         <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Details</h3>
 
         <div className="space-y-4">

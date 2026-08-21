@@ -12,6 +12,7 @@ interface DropdownProps {
 
 export default function Dropdown({ trigger, children, align = 'left', className }: DropdownProps) {
   const [open, setOpen] = useState(false)
+  const [openUp, setOpenUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -24,15 +25,26 @@ export default function Dropdown({ trigger, children, align = 'left', className 
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
 
+  const handleOpen = () => {
+    if (!open && ref.current) {
+      // Decide whether to open up or down based on space available
+      const rect = ref.current.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      setOpenUp(spaceBelow < 150)
+    }
+    setOpen(v => !v)
+  }
+
   return (
     <div className="relative" ref={ref}>
-      <div onClick={() => setOpen(v => !v)} className="cursor-pointer">
+      <div onClick={handleOpen} className="cursor-pointer">
         {trigger}
       </div>
       {open && (
         <div
           className={clsx(
-            'absolute z-50 mt-1 min-w-[180px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-1',
+            'absolute z-50 min-w-[180px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-1',
+            openUp ? 'bottom-full mb-1' : 'top-full mt-1',
             align === 'right' ? 'right-0' : 'left-0',
             className
           )}

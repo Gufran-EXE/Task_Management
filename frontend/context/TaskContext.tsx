@@ -84,6 +84,13 @@ function normaliseProject(doc: any): Project {
   }
 }
 
+// Convert "YYYY-MM-DD" or empty string → full ISO or undefined
+function toISO(date?: string): string | undefined {
+  if (!date || date.trim() === '') return undefined
+  if (date.includes('T')) return date
+  return new Date(date + 'T00:00:00.000Z').toISOString()
+}
+
 export function TaskProvider({ children }: { children: React.ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>(MOCK_TASKS)
   const [projects, setProjects] = useState<Project[]>(MOCK_PROJECTS)
@@ -156,14 +163,17 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
         description: task.description,
         status: task.status,
         priority: task.priority,
-        dueDate: task.dueDate,
-        startDate: task.startDate,
+        dueDate: toISO(task.dueDate),
+        startDate: toISO(task.startDate),
         teams: task.teams,
         projectId: task.projectId,
         // Only include real MongoDB IDs (skip mock ids like 'u1', 'u2')
         assignees: task.assignees.map(a => a.id).filter(isMongoId),
-        // Strip the 'id' field from labels — backend schema doesn't expect it
-        labels: task.labels.map(({ id: _id, ...rest }) => rest),
+        // Strip 'id', '_id', '__v' from labels before sending
+        labels: task.labels.map(({ id: _id, ...rest }: any) => {
+          const { _id: mongoId, __v, ...clean } = rest
+          return clean
+        }),
       })
       setTasks(prev => [normaliseTask(doc), ...prev])
     } else {
@@ -185,15 +195,19 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
       if (updates.description !== undefined) payload.description = updates.description
       if (updates.status !== undefined)      payload.status = updates.status
       if (updates.priority !== undefined)    payload.priority = updates.priority
-      if (updates.dueDate !== undefined)     payload.dueDate = updates.dueDate
-      if (updates.startDate !== undefined)   payload.startDate = updates.startDate
+      if (updates.dueDate !== undefined)     payload.dueDate = toISO(updates.dueDate)
+      if (updates.startDate !== undefined)   payload.startDate = toISO(updates.startDate)
       if (updates.teams !== undefined)       payload.teams = updates.teams
       if (updates.projectId !== undefined)   payload.projectId = updates.projectId
       if (updates.assignees !== undefined) {
         payload.assignees = updates.assignees.map(a => a.id).filter(isMongoId)
       }
       if (updates.labels !== undefined) {
-        payload.labels = updates.labels.map(({ id: _id, ...rest }) => rest)
+        // Strip both 'id' (frontend) and '_id' (Mongoose subdoc) from labels
+        payload.labels = updates.labels.map(({ id: _id, ...rest }: any) => {
+          const { _id: mongoId, __v, ...clean } = rest
+          return clean
+        })
       }
       const doc = await tasksApi.update(id, payload)
       setTasks(prev => prev.map(t => (t.id === id ? normaliseTask(doc) : t)))

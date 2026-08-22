@@ -62,7 +62,8 @@ export default function LoginPage() {
           {/* Google */}
           <button
             onClick={() => {
-              window.location.href = 'http://localhost:3001/api/auth/google'
+              const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
+              window.location.href = `${apiUrl}/auth/google`
             }}
             className="w-full flex items-center justify-center gap-3 py-2.5 px-4 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors mb-3"
           >

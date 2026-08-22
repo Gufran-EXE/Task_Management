@@ -29,7 +29,9 @@ export class AuthService {
   }
 
   async googleLogin(user: any) {
-    const token = this.signToken(user._id.toString(), user.email);
+    if (!user) throw new Error('No user from Google');
+    const id = user._id?.toString() ?? user.id?.toString();
+    const token = this.signToken(id, user.email);
     return { user: this.sanitizeUser(user), token };
   }
 
